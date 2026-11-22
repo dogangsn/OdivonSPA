@@ -8,24 +8,24 @@
       <button
         type="button"
         (click)="prevDay()"
-        class="w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 flex items-center justify-center cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
+        class="odv-icon-btn w-9 h-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
       >
         <mat-icon class="icon-size-4.5" [svgIcon]="'heroicons_outline:chevron-left'"></mat-icon>
       </button>
-      <span class="text-sm font-bold text-slate-900 dark:text-white min-w-28 text-center">{{
-        dateStr()
-      }}</span>
+      <span class="text-sm font-bold text-slate-900 dark:text-white min-w-40 text-center">
+        {{ selectedDate() | date: 'd MMMM yyyy, EEEE' }}
+      </span>
       <button
         type="button"
         (click)="nextDay()"
-        class="w-9 h-9 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-500 flex items-center justify-center cursor-pointer bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
+        class="odv-icon-btn w-9 h-9 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800"
       >
         <mat-icon class="icon-size-4.5" [svgIcon]="'heroicons_outline:chevron-right'"></mat-icon>
       </button>
       <button
         type="button"
         (click)="today()"
-        class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-xs font-bold text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 cursor-pointer bg-white dark:bg-slate-900"
+        class="odv-btn-secondary py-2"
       >
         Bugün
       </button>
@@ -40,7 +40,9 @@
       <div class="flex items-center justify-between">
         <div>
           <div class="text-[11px] font-bold uppercase tracking-wider opacity-80">Gün Özeti</div>
-          <div class="text-sm font-semibold opacity-90">{{ dateStr() }}</div>
+          <div class="text-sm font-semibold opacity-90">
+            {{ selectedDate() | date: 'd MMMM yyyy, EEEE' }}
+          </div>
         </div>
         <span
           class="px-2.5 py-1 rounded-lg text-[11px] font-bold"

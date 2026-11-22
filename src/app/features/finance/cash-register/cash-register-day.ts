@@ -1,7 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toObservable, toSignal } from '@angular/core/rxjs-interop';
 import { combineLatest, map, switchMap } from 'rxjs';
-import { DecimalPipe } from '@angular/common';
+import { DatePipe, DecimalPipe } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
 import { DonutChart } from '../../../core/ui/charts/donut-chart';
 import { LineChart } from '../../../core/ui/charts/line-chart';
@@ -25,7 +25,7 @@ interface DayTotals {
 @Component({
   selector: 'app-cash-register-day',
   standalone: true,
-  imports: [DecimalPipe, MatIconModule, DonutChart, LineChart],
+  imports: [DatePipe, DecimalPipe, MatIconModule, DonutChart, LineChart],
   templateUrl: './cash-register-day.html',
 })
 export class CashRegisterDayPage {

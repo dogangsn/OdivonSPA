@@ -18,10 +18,16 @@ function buildSprite(variant) {
   const symbols = files.map((file) => {
     const name = file.replace(/\.svg$/, '');
     const raw = readFileSync(path.join(srcDir, file), 'utf8');
-    const inner = raw.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '');
-    const viewBoxMatch = raw.match(/viewBox="([^"]+)"/);
+    const rootTag = raw.match(/^<svg[^>]*>/)?.[0] ?? '<svg>';
+    const inner = raw.replace(/^<svg[^>]*>/, '').replace(/<\/svg>\s*$/, '').trim();
+    const viewBoxMatch = rootTag.match(/viewBox="([^"]+)"/);
     const viewBox = viewBoxMatch ? viewBoxMatch[1] : '0 0 24 24';
-    return `<symbol id="${name}" viewBox="${viewBox}">${inner}</symbol>`;
+    // Outline icons carry fill="none" / stroke / stroke-width on the root <svg>; keep them on a
+    // wrapping <g>, otherwise the strokes render as solid filled shapes.
+    const paint = [...rootTag.matchAll(/\s(fill|stroke|stroke-width)="([^"]*)"/g)]
+      .map(([, attr, value]) => ` ${attr}="${value}"`)
+      .join('');
+    return `<symbol id="${name}" viewBox="${viewBox}"><g${paint}>${inner}</g></symbol>`;
   });
   const sprite = `<svg xmlns="http://www.w3.org/2000/svg">${symbols.join('')}</svg>\n`;
   const outFile = path.join(outDir, `heroicons-${variant}.svg`);
