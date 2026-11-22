@@ -4,7 +4,7 @@ import { from, switchMap } from 'rxjs';
 import { environment } from '../../../environments/environment';
 import { AuthService } from '../auth/auth.service';
 
-/** Attaches a Firebase ID token to requests aimed at our own backend (server/) only. */
+/** Attaches a Firebase ID token to requests aimed at our own backend (Odivon Main API) only. */
 export const authTokenInterceptor: HttpInterceptorFn = (req, next) => {
   if (!req.url.startsWith(environment.apiBaseUrl)) {
     return next(req);

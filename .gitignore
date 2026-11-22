@@ -56,3 +56,10 @@ __screenshots__/
 # System files
 .DS_Store
 Thumbs.db
+
+# Never commit dependencies, secrets or logs from any sub-folder
+**/node_modules/
+.env
+.env.*
+!.env.example
+*.log

@@ -1,6 +1,6 @@
 name: CI
 
-# master pushes run the unit tests in deploy-firebase.yml before deploying.
+# master pushes run the unit tests in deploy-cloudflare.yml before deploying.
 on:
   pull_request:
   workflow_dispatch:
