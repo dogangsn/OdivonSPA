@@ -7,6 +7,7 @@ import { ThemeService } from '../../../core/services/theme.service';
 import { describeMembershipError } from '../../../core/auth/membership-error';
 import { toApiError } from '../../../core/http/api-error';
 import { Logo } from '../../../core/ui/logo/logo';
+import { pendingPartner, setPartnerCodeFromForm } from '../../../core/partner/partner-code';
 
 @Component({
   selector: 'app-login',
@@ -30,6 +31,11 @@ export class Login {
   readonly password = signal('');
   readonly businessName = signal('');
   readonly ownerName = signal('');
+  /** Satış ortağı kodu: odivon.com bağlantısından gelir ya da kayıtta yazılır. Kayıt isteğine eklenmez. */
+  readonly partnerCode = signal(pendingPartner()?.code ?? '');
+  setPartnerCode(value: string): void {
+    this.partnerCode.set(setPartnerCodeFromForm(value));
+  }
 
   readonly submitting = signal(false);
   readonly submitMethod = signal<'password' | 'register' | null>(null);

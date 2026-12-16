@@ -415,6 +415,20 @@
 
     <!-- Page Content Router Outlet -->
     <main class="shell-content flex-1 overflow-y-auto custom-scroll p-4 sm:p-6 lg:p-8">
+      @if (partnerNotice(); as notice) {
+        <div
+          role="status"
+          class="mb-4 flex items-start gap-3 rounded-xl border p-3 text-sm"
+          [class]="
+            notice.ok
+              ? 'border-emerald-200 bg-emerald-50 text-emerald-800 dark:border-emerald-900 dark:bg-emerald-950/50 dark:text-emerald-200'
+              : 'border-amber-200 bg-amber-50 text-amber-800 dark:border-amber-900 dark:bg-amber-950/50 dark:text-amber-200'
+          "
+        >
+          <span class="flex-1"><strong>{{ notice.title }}</strong> · {{ notice.text }}</span>
+          <button type="button" class="cursor-pointer px-1 font-bold" aria-label="Kapat" (click)="partnerNotice.set(null)">×</button>
+        </div>
+      }
       <router-outlet></router-outlet>
     </main>
   </div>

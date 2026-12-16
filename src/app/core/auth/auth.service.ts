@@ -31,6 +31,7 @@ export class AuthService {
   private readonly _claims = signal<TenantClaims | null>(null);
   private readonly _tenantName = signal<string | null>(null);
   private readonly _ready = signal(false);
+  private readonly _owner = signal(false);
 
   /** `undefined` = auth state not yet resolved, `null` = signed out. */
   readonly user = this._user.asReadonly();
@@ -44,6 +45,8 @@ export class AuthService {
   readonly isAdmin = computed(() => this.role() === 'admin');
   readonly isReception = computed(() => this.role() === 'reception');
   readonly isTherapist = computed(() => this.role() === 'therapist');
+  /** The tenant's owner (Main API `isOwner`), e.g. for the sales partner code. */
+  readonly isOwner = this._owner.asReadonly();
 
   constructor() {
     authState(this.auth).subscribe(async (user) => {
@@ -83,6 +86,7 @@ export class AuthService {
     if (!user) {
       this._claims.set(null);
       this._tenantName.set(null);
+      this._owner.set(false);
       return false;
     }
     try {
@@ -90,6 +94,7 @@ export class AuthService {
       const claims = me.role ? { tenantId: me.tenantId, role: me.role } : null;
       this._claims.set(claims);
       this._tenantName.set(me.tenantName);
+      this._owner.set(!!claims && me.isOwner === true);
       return !!claims;
     } catch (error) {
       if (error instanceof ApiError && error.apiCode === 'USER_NOT_FOUND') {

@@ -11,6 +11,8 @@ import { ThemeService } from '../../core/services/theme.service';
 import { VersionService } from '../../core/version/version.service';
 import { NotificationService, AppNotification } from '../../core/services/notification.service';
 import { Logo } from '../../core/ui/logo/logo';
+import { PartnerClaim } from '../../core/partner/partner-claim';
+import { partnerClaimNotice } from '../../core/partner/partner-code';
 import { NAV_GROUPS } from './nav-items';
 import { STAFF_ROLE_LABELS } from '../../core/models';
 
@@ -115,7 +117,18 @@ export class Shell {
 
     // Expand the active group on initial load
     this.expandGroupForRoute(this.router.url);
+
+    // Yeni işletmenin ilk girişi: kayıtta ya da bağlantıyla gelen satış ortağı kodunu MainAPI'ye bildir.
+    void inject(PartnerClaim)
+      .run()
+      .then((result) => {
+        const notice = partnerClaimNotice(result);
+        if (notice) this.partnerNotice.set({ ok: result.status === 'claimed', ...notice });
+      });
   }
+
+  /** Satış ortağı kodu sonucu (ilk girişte bir kez). */
+  readonly partnerNotice = signal<{ ok: boolean; title: string; text: string } | null>(null);
 
   private getStorage(): Storage | null {
     try {
