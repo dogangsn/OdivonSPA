@@ -6,139 +6,85 @@
 
   <!-- Sidebar -->
   <aside
-    class="shell-sidebar fixed lg:static inset-y-0 left-0 z-50 w-[272px] shrink-0 flex flex-col transition-all duration-200 -translate-x-full lg:translate-x-0"
+    class="shell-sidebar fixed lg:static inset-y-0 left-0 z-50 w-[248px] shrink-0 flex flex-col transition-all duration-200 -translate-x-full lg:translate-x-0"
     [class.translate-x-0]="sidebarOpen()"
-    [class.lg:-ml-\[272px\]]="!desktopSidebarVisible()"
+    [class.lg:-ml-\[248px\]]="!desktopSidebarVisible()"
   >
-    <div class="h-[70px] flex items-center gap-3 px-4 shrink-0">
-      <app-logo [size]="40" class="rounded-2xl shadow-lg shadow-violet-500/25 shrink-0"></app-logo>
-      <div class="min-w-0 flex-1">
-        <div class="flex items-center gap-1.5">
-          <div class="text-lg font-black text-white tracking-tight flex items-center">
-            Odivon<span class="text-sky-400">SPA</span>
-          </div>
-          <button
-            type="button"
-            (click)="$event.stopPropagation(); version.openModal()"
-            [matTooltip]="'Sürüm Bilgisi: v' + version.current.version + ' #' + version.current.commit + ' (Tıklayın)'"
-            matTooltipPosition="below"
-            class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full bg-indigo-500/15 hover:bg-indigo-500/25 border border-indigo-400/30 text-[10px] font-mono font-bold text-indigo-300 hover:text-white transition-all cursor-pointer shadow-2xs"
-          >
-            <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-            <span>v{{ version.current.version }}</span>
-          </button>
+    <!-- Brand -->
+    <div class="sidebar-brand h-16 shrink-0 flex items-center gap-2.5 px-4">
+      <app-logo [size]="32" class="shrink-0"></app-logo>
+      <div class="min-w-0 flex-1 leading-tight">
+        <div class="text-[15px] font-extrabold tracking-tight text-white">
+          Odivon<span class="text-violet-300">SPA</span>
         </div>
-        <div class="text-[9px] font-bold uppercase tracking-[0.18em] text-slate-500 truncate">
-          Spa & Güzellik Yönetimi
-        </div>
+        <div class="text-[11px] font-medium text-slate-500 truncate">Spa & Güzellik Yönetimi</div>
       </div>
       <button
         type="button"
         (click)="toggleSidebar()"
         aria-label="Menüyü kapat"
-        [matTooltip]="'Menüyü gizle'"
-        class="ml-auto lg:hidden flex h-9 w-9 items-center justify-center rounded-xl text-slate-500 hover:bg-white/5 hover:text-white cursor-pointer"
+        class="lg:hidden flex h-8 w-8 items-center justify-center rounded-lg text-slate-500 hover:bg-white/5 hover:text-white cursor-pointer"
       >
         <mat-icon class="icon-size-5" [svgIcon]="'heroicons_outline:x-mark'"></mat-icon>
       </button>
     </div>
 
-    <!-- User Profile Card in Sidebar -->
-    <div class="mx-3 mb-3 flex items-center gap-3 rounded-2xl border border-white/[0.08] bg-white/[0.045] p-3">
-      <div
-        class="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-purple-600 text-xs font-black text-white shadow-lg shadow-indigo-950/40"
-      >
-        {{ userInitials() }}
-      </div>
-      <div class="min-w-0 flex-1">
-        <div class="truncate text-xs font-bold text-white">{{ userName() }}</div>
-        <div class="truncate text-[10px] font-medium text-slate-400">{{ userEmail() }}</div>
-      </div>
-      <span
-        class="rounded-lg border border-indigo-400/25 bg-indigo-500/10 px-2 py-1 text-[9px] font-bold text-indigo-300 shrink-0"
-      >
-        {{ userRoleLabel() }}
-      </span>
-    </div>
-
-    <!-- Navigation Menu -->
-    <nav class="flex-1 overflow-y-auto custom-scroll px-3 py-2 space-y-3">
-      <div class="px-2.5 pb-0.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-500">
-        <span>Bölümler</span>
-        <button
-          type="button"
-          (click)="allGroupsExpanded() ? collapseAllGroups() : expandAllGroups()"
-          class="text-[10px] lowercase font-semibold text-slate-400 hover:text-indigo-400 transition-colors cursor-pointer bg-transparent border-none p-0 flex items-center gap-1"
-          [matTooltip]="allGroupsExpanded() ? 'Tüm bölümleri daralt' : 'Tüm bölümleri genişlet'"
-        >
-          <mat-icon class="icon-size-3" [svgIcon]="allGroupsExpanded() ? 'heroicons_outline:arrows-pointing-in' : 'heroicons_outline:arrows-pointing-out'"></mat-icon>
-          <span>{{ allGroupsExpanded() ? 'tümünü daralt' : 'tümünü aç' }}</span>
-        </button>
-      </div>
-
-      @for (group of visibleGroups(); track group.title) {
-        <div>
-          <button
-            type="button"
-            (click)="toggleGroup(group.title)"
-            [attr.aria-expanded]="isGroupExpanded(group.title)"
-            [attr.aria-controls]="'group-' + group.title"
-            class="w-full mb-1 flex items-center justify-between px-2.5 py-1.5 rounded-lg text-[10px] font-bold uppercase tracking-[0.13em] text-slate-400 hover:text-slate-200 hover:bg-white/[0.05] transition-all cursor-pointer group select-none text-left"
-          >
-            <span class="group-hover:translate-x-0.5 transition-transform duration-150">{{ group.title }}</span>
-            <mat-icon
-              class="icon-size-3.5 text-slate-500 group-hover:text-slate-300 transition-transform duration-200"
-              [class.-rotate-90]="!isGroupExpanded(group.title)"
-              [svgIcon]="'heroicons_outline:chevron-down'"
-            ></mat-icon>
-          </button>
-          @if (isGroupExpanded(group.title)) {
-            <div [id]="'group-' + group.title" class="space-y-0.5 animate-in fade-in slide-in-from-top-1 duration-150">
-              @for (item of group.items; track item.route) {
-                <a
-                  [routerLink]="item.route"
-                  routerLinkActive="nav-item-active"
-                  #rla="routerLinkActive"
-                  (click)="closeSidebar()"
-                  class="nav-item flex items-center gap-3 px-3 py-2.5 rounded-xl text-xs font-semibold transition-all cursor-pointer"
-                >
-                  <mat-icon class="icon-size-5" [svgIcon]="item.icon"></mat-icon>
-                  <span>{{ item.label }}</span>
-                </a>
-              }
-            </div>
+    <!-- Navigation -->
+    <nav class="flex-1 overflow-y-auto custom-scroll px-3 pt-2 pb-4" aria-label="Ana menü">
+      @for (group of visibleGroups(); track group.title; let first = $first) {
+        <div [class.mt-4]="!first">
+          @if (!group.hideTitle) {
+            <div class="nav-section-title px-3 pb-1.5">{{ group.title }}</div>
           }
+          <div class="space-y-0.5">
+            @for (item of group.items; track item.route) {
+              <a
+                [routerLink]="item.route"
+                routerLinkActive="nav-item-active"
+                (click)="closeSidebar()"
+                class="nav-item"
+              >
+                <mat-icon class="icon-size-4.5" [svgIcon]="item.icon"></mat-icon>
+                <span class="truncate">{{ item.label }}</span>
+              </a>
+            }
+          </div>
         </div>
       }
     </nav>
 
-    <!-- Sidebar Footer -->
-    <div class="mt-auto border-t border-white/[0.07] px-3 py-3">
-      <div class="mb-2 flex items-center justify-between px-2 text-[10px] font-semibold text-slate-400">
-        <span class="inline-flex items-center gap-2">
-          <span class="h-2 w-2 rounded-full bg-emerald-400 shadow-[0_0_10px_rgba(52,211,153,.75)]"></span>
-          Bulut Sistemi Aktif
-        </span>
+    <!-- User -->
+    <div class="sidebar-footer shrink-0 p-3">
+      <div class="flex items-center gap-2.5 rounded-xl px-2 py-2">
+        <div
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-violet-500/20 text-[11px] font-bold text-violet-200"
+        >
+          {{ userInitials() }}
+        </div>
+        <div class="min-w-0 flex-1 leading-tight">
+          <div class="truncate text-[13px] font-semibold text-slate-100">{{ userName() }}</div>
+          <div class="truncate text-[11px] text-slate-500">{{ userRoleLabel() }}</div>
+        </div>
         <button
           type="button"
-          (click)="$event.stopPropagation(); version.openModal()"
-          [matTooltip]="'Sürüm Bilgisi: v' + version.current.version + ' (Tıklayın)'"
+          (click)="$event.stopPropagation(); logout()"
+          aria-label="Oturumu kapat"
+          [matTooltip]="loggingOut() ? 'Çıkış yapılıyor...' : 'Oturumu kapat'"
           matTooltipPosition="above"
-          class="text-slate-400 hover:text-indigo-400 transition-colors font-mono cursor-pointer bg-transparent border-none p-0 flex items-center gap-1"
+          [disabled]="loggingOut()"
+          class="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg text-slate-500 transition-colors hover:bg-rose-500/10 hover:text-rose-300 disabled:cursor-wait disabled:opacity-60 cursor-pointer"
         >
-          <span>v{{ version.current.version }}</span>
-          <span class="text-[9px] px-1 py-0.2 rounded font-bold bg-white/10 text-slate-300">#{{ version.current.commit }}</span>
+          <mat-icon class="icon-size-4.5" [svgIcon]="'heroicons_outline:arrow-right-start-on-rectangle'"></mat-icon>
         </button>
       </div>
       <button
         type="button"
-        (click)="$event.stopPropagation(); logout()"
-        aria-label="Oturumu kapat"
-        [disabled]="loggingOut()"
-        class="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-xs font-bold text-slate-400 transition-colors hover:bg-rose-500/10 hover:text-rose-300 disabled:cursor-wait disabled:opacity-60 cursor-pointer"
+        (click)="$event.stopPropagation(); version.openModal()"
+        [matTooltip]="'Sürüm bilgisi'"
+        matTooltipPosition="above"
+        class="mt-1 w-full px-2 text-left font-mono text-[10px] text-slate-600 hover:text-slate-400 transition-colors cursor-pointer"
       >
-        <mat-icon class="icon-size-4.5" [svgIcon]="'heroicons_outline:arrow-right-start-on-rectangle'"></mat-icon>
-        <span>{{ loggingOut() ? 'Çıkış yapılıyor...' : 'Oturumu kapat' }}</span>
+        v{{ version.current.version }} · {{ version.current.commit }}
       </button>
     </div>
   </aside>

@@ -107,35 +107,10 @@ describe('Shell Component', () => {
     expect(shell).toBeTruthy();
   });
 
-  it('should have only GENEL expanded by default, and other groups collapsed', () => {
-    expect(shell.isGroupExpanded('GENEL')).toBe(true);
-    expect(shell.isGroupExpanded('OPERASYON')).toBe(false);
-    expect(shell.isGroupExpanded('KATALOG')).toBe(false);
-    expect(shell.isGroupExpanded('FİNANS')).toBe(false);
-    expect(shell.allGroupsExpanded()).toBe(false);
-  });
-
-  it('should collapse and expand individual menu groups on toggleGroup()', () => {
-    // Toggle OPERASYON to expand it
-    shell.toggleGroup('OPERASYON');
-    expect(shell.isGroupExpanded('OPERASYON')).toBe(true);
-
-    // Toggle OPERASYON again to collapse it
-    shell.toggleGroup('OPERASYON');
-    expect(shell.isGroupExpanded('OPERASYON')).toBe(false);
-  });
-
-  it('should collapse all groups with collapseAllGroups() and expand with expandAllGroups()', () => {
-    shell.collapseAllGroups();
-    expect(shell.isGroupExpanded('OPERASYON')).toBe(false);
-    expect(shell.isGroupExpanded('KATALOG')).toBe(false);
-    expect(shell.isGroupExpanded('FİNANS')).toBe(false);
-    expect(shell.allGroupsExpanded()).toBe(false);
-
-    shell.expandAllGroups();
-    expect(shell.isGroupExpanded('OPERASYON')).toBe(true);
-    expect(shell.isGroupExpanded('KATALOG')).toBe(true);
-    expect(shell.allGroupsExpanded()).toBe(true);
+  it('should list Panel first in a flat, always-visible menu', () => {
+    const groups = shell.visibleGroups();
+    expect(groups[0].items[0].route).toBe('/panel');
+    expect(groups.every((g) => g.items.length > 0)).toBe(true);
   });
 
   it('should toggle desktop sidebar visibility and mobile sidebar correctly', () => {

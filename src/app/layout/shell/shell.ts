@@ -1,7 +1,5 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
-import { filter } from 'rxjs';
+import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -35,7 +33,6 @@ export type { AppNotification };
   styleUrl: './shell.scss',
 })
 export class Shell {
-  private readonly STORAGE_KEY_COLLAPSED = 'odivon_collapsed_menu_groups_v3';
   private readonly STORAGE_KEY_SIDEBAR = 'odivon_desktop_sidebar_visible';
 
   readonly auth = inject(AuthService);
@@ -46,7 +43,6 @@ export class Shell {
 
   readonly sidebarOpen = signal(false);
   readonly desktopSidebarVisible = signal<boolean>(this.loadDesktopSidebarState());
-  readonly collapsedGroups = signal<string[]>(this.loadCollapsedGroups());
 
   readonly loggingOut = signal(false);
   readonly roleLabels = STAFF_ROLE_LABELS;
@@ -103,21 +99,7 @@ export class Shell {
     return role ? this.roleLabels[role] : 'Personel';
   });
 
-  readonly allGroupsExpanded = computed(() => this.collapsedGroups().length === 0);
-
   constructor() {
-    this.router.events
-      .pipe(
-        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
-        takeUntilDestroyed(),
-      )
-      .subscribe((e) => {
-        this.expandGroupForRoute(e.urlAfterRedirects || e.url);
-      });
-
-    // Expand the active group on initial load
-    this.expandGroupForRoute(this.router.url);
-
     // Yeni işletmenin ilk girişi: kayıtta ya da bağlantıyla gelen satış ortağı kodunu MainAPI'ye bildir.
     void inject(PartnerClaim)
       .run()
@@ -142,25 +124,6 @@ export class Shell {
     return null;
   }
 
-  private getDefaultCollapsedGroups(): string[] {
-    return NAV_GROUPS.map((g) => g.title).filter((title) => title !== 'GENEL');
-  }
-
-  private loadCollapsedGroups(): string[] {
-    try {
-      const storage = this.getStorage();
-      if (!storage) return this.getDefaultCollapsedGroups();
-      const stored = storage.getItem(this.STORAGE_KEY_COLLAPSED);
-      if (!stored) {
-        return this.getDefaultCollapsedGroups();
-      }
-      const parsed = JSON.parse(stored);
-      return Array.isArray(parsed) ? parsed : this.getDefaultCollapsedGroups();
-    } catch {
-      return this.getDefaultCollapsedGroups();
-    }
-  }
-
   private loadDesktopSidebarState(): boolean {
     try {
       const storage = this.getStorage();
@@ -170,37 +133,6 @@ export class Shell {
     } catch {
       return true;
     }
-  }
-
-  private saveCollapsedGroups(groups: string[]): void {
-    try {
-      this.getStorage()?.setItem(this.STORAGE_KEY_COLLAPSED, JSON.stringify(groups));
-    } catch {}
-  }
-
-  isGroupExpanded(title: string): boolean {
-    return !this.collapsedGroups().includes(title);
-  }
-
-  toggleGroup(title: string): void {
-    this.collapsedGroups.update((collapsed) => {
-      const next = collapsed.includes(title)
-        ? collapsed.filter((t) => t !== title)
-        : [...collapsed, title];
-      this.saveCollapsedGroups(next);
-      return next;
-    });
-  }
-
-  collapseAllGroups(): void {
-    const allTitles = this.visibleGroups().map((g) => g.title);
-    this.collapsedGroups.set(allTitles);
-    this.saveCollapsedGroups(allTitles);
-  }
-
-  expandAllGroups(): void {
-    this.collapsedGroups.set([]);
-    this.saveCollapsedGroups([]);
   }
 
   private isMobile(): boolean {
@@ -223,23 +155,6 @@ export class Shell {
 
   closeSidebar(): void {
     this.sidebarOpen.set(false);
-  }
-
-  private expandGroupForRoute(url: string): void {
-    if (!url) return;
-    const cleanUrl = url.split('?')[0].split('#')[0];
-    for (const group of NAV_GROUPS) {
-      if (group.items.some((item) => cleanUrl.startsWith(item.route))) {
-        if (this.collapsedGroups().includes(group.title)) {
-          this.collapsedGroups.update((collapsed) => {
-            const next = collapsed.filter((t) => t !== group.title);
-            this.saveCollapsedGroups(next);
-            return next;
-          });
-        }
-        break;
-      }
-    }
   }
 
   onSearchFocus(): void {
