@@ -1,5 +1,7 @@
 import { Component, computed, inject, signal } from '@angular/core';
-import { Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
+import { filter } from 'rxjs';
 import { FormsModule } from '@angular/forms';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
@@ -37,6 +39,8 @@ export class Shell {
 
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  /** Current URL as a signal (zoneless templates do not re-read `router.url`). */
+  readonly currentUrl = signal(this.router.url);
   readonly theme = inject(ThemeService);
   readonly version = inject(VersionService);
   private readonly notifService = inject(NotificationService);
@@ -99,7 +103,35 @@ export class Shell {
     return role ? this.roleLabels[role] : 'Personel';
   });
 
+  /** Trial ending, grace period or expired subscription: shown above every page. */
+  readonly subscriptionNotice = computed<{ danger: boolean; text: string } | null>(() => {
+    const sub = this.auth.subscription();
+    if (!sub) return null;
+    if (this.auth.subscriptionExpired()) {
+      return {
+        danger: true,
+        text: 'Abonelik süreniz sona erdi. Panel kullanıma kapalı; devam etmek için aboneliğinizi yenileyin.',
+      };
+    }
+    if (sub.inGrace) {
+      return { danger: true, text: 'Abonelik süreniz doldu, ek süredesiniz. Ek süre bitince panel kapanır.' };
+    }
+    const days = sub.daysLeft;
+    if (days === null || days > 7 || days < 0) return null;
+    const what = sub.membershipStatus === 'trial' ? 'Deneme süreniz' : 'Aboneliğiniz';
+    return { danger: false, text: days === 0 ? `${what} bugün bitiyor.` : `${what} ${days} gün sonra bitiyor.` };
+  });
+
   constructor() {
+    this.router.events
+      .pipe(
+        filter((e): e is NavigationEnd => e instanceof NavigationEnd),
+        takeUntilDestroyed(),
+      )
+      .subscribe((e) => {
+        this.currentUrl.set(e.urlAfterRedirects || e.url);
+      });
+
     // Yeni işletmenin ilk girişi: kayıtta ya da bağlantıyla gelen satış ortağı kodunu MainAPI'ye bildir.
     void inject(PartnerClaim)
       .run()
