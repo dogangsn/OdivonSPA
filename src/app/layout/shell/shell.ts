@@ -40,6 +40,8 @@ export class Shell {
 
   readonly auth = inject(AuthService);
   private readonly router = inject(Router);
+  /** Current URL as a signal (zoneless templates do not re-read `router.url`). */
+  readonly currentUrl = signal(this.router.url);
   readonly theme = inject(ThemeService);
   readonly version = inject(VersionService);
   private readonly notifService = inject(NotificationService);
@@ -103,6 +105,25 @@ export class Shell {
     return role ? this.roleLabels[role] : 'Personel';
   });
 
+  /** Trial ending, grace period or expired subscription: shown above every page. */
+  readonly subscriptionNotice = computed<{ danger: boolean; text: string } | null>(() => {
+    const sub = this.auth.subscription();
+    if (!sub) return null;
+    if (this.auth.subscriptionExpired()) {
+      return {
+        danger: true,
+        text: 'Abonelik süreniz sona erdi. Panel kullanıma kapalı; devam etmek için aboneliğinizi yenileyin.',
+      };
+    }
+    if (sub.inGrace) {
+      return { danger: true, text: 'Abonelik süreniz doldu, ek süredesiniz. Ek süre bitince panel kapanır.' };
+    }
+    const days = sub.daysLeft;
+    if (days === null || days > 7 || days < 0) return null;
+    const what = sub.membershipStatus === 'trial' ? 'Deneme süreniz' : 'Aboneliğiniz';
+    return { danger: false, text: days === 0 ? `${what} bugün bitiyor.` : `${what} ${days} gün sonra bitiyor.` };
+  });
+
   readonly allGroupsExpanded = computed(() => this.collapsedGroups().length === 0);
 
   constructor() {
@@ -112,6 +133,7 @@ export class Shell {
         takeUntilDestroyed(),
       )
       .subscribe((e) => {
+        this.currentUrl.set(e.urlAfterRedirects || e.url);
         this.expandGroupForRoute(e.urlAfterRedirects || e.url);
       });
 

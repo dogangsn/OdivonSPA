@@ -7,6 +7,7 @@ import { routes } from './app.routes';
 import { firebaseProviders } from './core/firebase/firebase.providers';
 import { provideOdivonIcons } from './core/icons/icon.providers';
 import { authTokenInterceptor } from './core/http/auth-token.interceptor';
+import { subscriptionInterceptor } from './core/http/subscription.interceptor';
 
 registerLocaleData(localeTr);
 
@@ -15,7 +16,7 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideZonelessChangeDetection(),
     provideRouter(routes, withComponentInputBinding()),
-    provideHttpClient(withInterceptors([authTokenInterceptor])),
+    provideHttpClient(withInterceptors([authTokenInterceptor, subscriptionInterceptor])),
     { provide: LOCALE_ID, useValue: 'tr' },
     ...firebaseProviders,
     provideOdivonIcons(),

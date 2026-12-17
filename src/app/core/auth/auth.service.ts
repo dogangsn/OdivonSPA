@@ -10,7 +10,7 @@ import {
   signInWithPopup,
   signOut,
 } from '@angular/fire/auth';
-import { StaffRole, TenantClaims } from '../models';
+import { StaffRole, SubscriptionState, TenantClaims } from '../models';
 import { ApiError } from '../http/api-error';
 import { ApiService } from '../http/api.service';
 
@@ -20,6 +20,8 @@ interface SpaMe {
   tenantName: string;
   role: StaffRole | null;
   isOwner: boolean;
+  /** Missing on an older Main API: treated as an open subscription. */
+  subscription?: SubscriptionState | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -32,6 +34,7 @@ export class AuthService {
   private readonly _tenantName = signal<string | null>(null);
   private readonly _ready = signal(false);
   private readonly _owner = signal(false);
+  private readonly _subscription = signal<SubscriptionState | null>(null);
 
   /** `undefined` = auth state not yet resolved, `null` = signed out. */
   readonly user = this._user.asReadonly();
@@ -47,6 +50,13 @@ export class AuthService {
   readonly isTherapist = computed(() => this.role() === 'therapist');
   /** The tenant's owner (Main API `isOwner`), e.g. for the sales partner code. */
   readonly isOwner = this._owner.asReadonly();
+  /** Odivon subscription of the tenant (trial, paid period, grace), from `/spa/me`. */
+  readonly subscription = this._subscription.asReadonly();
+  /** Trial or paid period (plus grace days) is over: Main API refuses spa data until renewal. */
+  readonly subscriptionExpired = computed(() => {
+    const status = this._subscription()?.membershipStatus;
+    return status === 'expired' || status === 'cancelled';
+  });
 
   constructor() {
     authState(this.auth).subscribe(async (user) => {
@@ -78,6 +88,22 @@ export class AuthService {
     await this.loadMembership(this.auth.currentUser);
   }
 
+  /** Main API answered 402 SUBSCRIPTION_REQUIRED: lock the panel until `/spa/me` says otherwise. */
+  markSubscriptionExpired(): void {
+    const current = this._subscription();
+    this._subscription.set({
+      membershipStatus: 'expired',
+      subscriptionEndsAt: current?.subscriptionEndsAt ?? null,
+      graceEndsAt: current?.graceEndsAt ?? null,
+      inGrace: false,
+      planId: current?.planId ?? null,
+      billingCycle: current?.billingCycle ?? null,
+      trialEndsAt: current?.trialEndsAt ?? null,
+      graceDays: current?.graceDays ?? 0,
+      daysLeft: current?.daysLeft ?? null,
+    });
+  }
+
   /**
    * Reads the tenant and role from Main API. A signed-in user without a profile yet (fresh
    * sign-up, first Google login) gets `false` and is sent to onboarding.
@@ -87,6 +113,7 @@ export class AuthService {
       this._claims.set(null);
       this._tenantName.set(null);
       this._owner.set(false);
+      this._subscription.set(null);
       return false;
     }
     try {
@@ -95,6 +122,7 @@ export class AuthService {
       this._claims.set(claims);
       this._tenantName.set(me.tenantName);
       this._owner.set(!!claims && me.isOwner === true);
+      this._subscription.set(me.subscription ?? null);
       return !!claims;
     } catch (error) {
       if (error instanceof ApiError && error.apiCode === 'USER_NOT_FOUND') {

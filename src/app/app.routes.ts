@@ -1,6 +1,7 @@
 import { Routes } from '@angular/router';
 import { authGuard, guestGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
+import { subscriptionGuard } from './core/guards/subscription.guard';
 
 export const routes: Routes = [
   {
@@ -27,9 +28,19 @@ export const routes: Routes = [
   {
     path: '',
     canActivate: [authGuard],
+    canActivateChild: [subscriptionGuard],
     loadComponent: () => import('./layout/shell/shell').then((m) => m.Shell),
     children: [
       { path: '', redirectTo: 'panel', pathMatch: 'full' },
+      {
+        path: 'abonelik',
+        loadComponent: () => import('./features/subscription/subscription').then((m) => m.SubscriptionPage),
+      },
+      {
+        // Main API sends the browser here after the PayTR payment page.
+        path: 'subscription-result',
+        loadComponent: () => import('./features/subscription/subscription-result').then((m) => m.SubscriptionResult),
+      },
       { path: 'panel', loadComponent: () => import('./features/dashboard/panel').then((m) => m.Panel) },
 
       {

@@ -18,3 +18,22 @@ export interface TenantClaims {
   tenantId: string;
   role: 'admin' | 'reception' | 'therapist';
 }
+
+/**
+ * Odivon subscription of the spa, from Main API `GET /spa/me` (`subscription`). Main API closes
+ * every spa data route with 402 `SUBSCRIPTION_REQUIRED` once `membershipStatus` is `expired`.
+ */
+export interface SubscriptionState {
+  membershipStatus: 'trial' | 'active' | 'expired' | 'cancelled' | string;
+  /** Trial end for trials, paid period end otherwise. */
+  subscriptionEndsAt: Date | null;
+  /** Paid period end + grace days; access closes after it. */
+  graceEndsAt: Date | null;
+  inGrace: boolean;
+  planId: string | null;
+  billingCycle: 'monthly' | 'yearly' | null;
+  trialEndsAt: Date | null;
+  graceDays: number;
+  /** Calendar days until `subscriptionEndsAt` (negative once it has passed). */
+  daysLeft: number | null;
+}

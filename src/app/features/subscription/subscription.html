@@ -1,0 +1,233 @@
+<div class="space-y-6">
+  <div>
+    <h1 class="odv-page-title">Abonelik</h1>
+    <p class="odv-page-subtitle">Odivon SPA aboneliğinizin durumu, paketler ve ödeme.</p>
+  </div>
+
+  <!-- Current status -->
+  <div
+    class="odv-panel p-5 flex flex-col sm:flex-row sm:items-center gap-4 border-l-4"
+    [class.border-l-emerald-500]="tone() === 'ok'"
+    [class.border-l-amber-500]="tone() === 'warning'"
+    [class.border-l-rose-500]="tone() === 'danger'"
+    [class.border-l-slate-300]="tone() === 'neutral'"
+  >
+    <div class="flex-1 space-y-1">
+      <div class="flex items-center gap-2">
+        <span class="text-sm text-slate-500 dark:text-slate-400">Durum</span>
+        <span
+          class="odv-badge"
+          [class.bg-emerald-100]="tone() === 'ok'"
+          [class.text-emerald-700]="tone() === 'ok'"
+          [class.bg-amber-100]="tone() === 'warning'"
+          [class.text-amber-700]="tone() === 'warning'"
+          [class.bg-rose-100]="tone() === 'danger'"
+          [class.text-rose-700]="tone() === 'danger'"
+          >{{ statusLabel() }}</span
+        >
+        @if (sub()?.planId; as planId) {
+          <span class="text-sm text-slate-600 dark:text-slate-300">
+            · {{ planLabels[planId] ?? planId }}
+            @if (sub()?.billingCycle) {
+              ({{ sub()?.billingCycle === 'yearly' ? 'yıllık' : 'aylık' }})
+            }
+          </span>
+        }
+      </div>
+      @if (sub(); as s) {
+        @if (auth.subscriptionExpired()) {
+          <p class="text-base font-semibold text-rose-700 dark:text-rose-300">
+            {{ s.membershipStatus === 'cancelled' ? 'Aboneliğiniz iptal edildi.' : 'Abonelik süreniz sona erdi.' }}
+            Panel kullanıma kapalı; devam etmek için bir paket seçip ödeme yapın.
+          </p>
+        } @else if (s.subscriptionEndsAt) {
+          <p class="text-base font-semibold text-slate-800 dark:text-slate-100">
+            {{ s.membershipStatus === 'trial' ? 'Deneme süresi' : 'Abonelik' }}
+            {{ s.subscriptionEndsAt | date: 'd MMMM y' }} tarihinde bitiyor
+            @if (s.daysLeft !== null && s.daysLeft >= 0) {
+              <span class="text-slate-500 dark:text-slate-400 font-normal">({{ s.daysLeft }} gün kaldı)</span>
+            }
+          </p>
+          @if (s.inGrace && s.graceEndsAt) {
+            <p class="text-sm text-amber-700 dark:text-amber-300">
+              Ek süredesiniz: {{ s.graceEndsAt | date: 'd MMMM y HH:mm' }} sonrasında panel kapanır.
+            </p>
+          }
+        } @else {
+          <p class="text-base font-semibold text-slate-800 dark:text-slate-100">Aboneliğiniz aktif.</p>
+        }
+      } @else {
+        <p class="text-sm text-slate-500 dark:text-slate-400">Abonelik bilgisi alınamadı.</p>
+      }
+    </div>
+  </div>
+
+  @if (!canPay()) {
+    <div class="odv-panel p-5 text-sm text-slate-600 dark:text-slate-300">
+      Abonelik ödemesini yalnızca işletme sahibi yapabilir. Yenileme için işletme sahibinize başvurun.
+    </div>
+  }
+
+  <!-- Plans -->
+  <div class="space-y-4">
+    <div class="flex flex-wrap items-center justify-between gap-3">
+      <h2 class="odv-section-title">Paketler</h2>
+      <div class="inline-flex rounded-xl bg-slate-100 dark:bg-slate-800 p-1 text-sm" role="group" aria-label="Ödeme dönemi">
+        <button
+          type="button"
+          class="px-4 py-1.5 rounded-lg cursor-pointer transition"
+          [class]="cycle() === 'monthly' ? 'bg-white dark:bg-slate-700 shadow-sm font-semibold' : 'text-slate-500 dark:text-slate-400'"
+          [attr.aria-pressed]="cycle() === 'monthly'"
+          (click)="cycle.set('monthly')"
+        >
+          Aylık
+        </button>
+        <button
+          type="button"
+          class="px-4 py-1.5 rounded-lg cursor-pointer transition"
+          [class]="cycle() === 'yearly' ? 'bg-white dark:bg-slate-700 shadow-sm font-semibold' : 'text-slate-500 dark:text-slate-400'"
+          [attr.aria-pressed]="cycle() === 'yearly'"
+          (click)="cycle.set('yearly')"
+        >
+          Yıllık
+          @if (yearlySaving(); as saving) {
+            <span class="ml-1 text-xs font-semibold text-emerald-600">%{{ saving }} avantaj</span>
+          }
+        </button>
+      </div>
+    </div>
+
+    @if (plansLoading()) {
+      <p class="text-sm text-slate-500 dark:text-slate-400">Fiyatlar yükleniyor...</p>
+    } @else if (plansError()) {
+      <p class="text-sm text-rose-600">{{ plansError() }}</p>
+    } @else if (visiblePlans().length === 0) {
+      <p class="text-sm text-slate-500 dark:text-slate-400">Bu dönem için satışta paket yok.</p>
+    } @else {
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        @for (plan of visiblePlans(); track plan.id) {
+          <div
+            class="odv-panel p-5 flex flex-col gap-4 transition"
+            [class.ring-2]="selected()?.id === plan.id"
+            [class.ring-indigo-500]="selected()?.id === plan.id"
+          >
+            <div class="flex items-start justify-between gap-2">
+              <h3 class="text-lg font-semibold text-slate-900 dark:text-white">{{ plan.name }}</h3>
+              @if (isCurrent(plan)) {
+                <span class="odv-badge bg-emerald-100 text-emerald-700">Mevcut paket</span>
+              }
+            </div>
+            <div>
+              <span class="text-3xl font-bold text-slate-900 dark:text-white">
+                {{ priceOf(plan) | currency: 'TRY' : 'symbol-narrow' : '1.0-2' : 'tr' }}
+              </span>
+              <span class="text-sm text-slate-500 dark:text-slate-400">/ {{ cycle() === 'yearly' ? 'yıl' : 'ay' }}</span>
+            </div>
+            @if (canPay()) {
+              <button type="button" class="odv-btn-primary mt-auto" (click)="choose(plan)">
+                {{ isCurrent(plan) ? 'Süreyi uzat' : 'Bu paketi seç' }}
+              </button>
+            }
+          </div>
+        }
+      </div>
+      <p class="text-xs text-slate-400 dark:text-slate-500">
+        Fiyatlar Odivon fiyat listesinden anlık alınır. Erken yenilemede yeni dönem mevcut bitiş tarihinden başlar.
+      </p>
+    }
+  </div>
+
+  <!-- Checkout -->
+  @if (selected(); as plan) {
+    <div class="odv-panel p-6 space-y-5" id="checkout">
+      <div class="flex items-center justify-between gap-3">
+        <div>
+          <h2 class="odv-section-title">Ödeme · {{ plan.name }} ({{ cycle() === 'yearly' ? 'yıllık' : 'aylık' }})</h2>
+          <p class="text-sm text-slate-500 dark:text-slate-400">
+            Tutar: <strong>{{ priceOf(plan) | currency: 'TRY' : 'symbol-narrow' : '1.0-2' : 'tr' }}</strong> · Ödeme PayTR güvenli
+            ödeme sayfasında alınır, kart bilgileriniz Odivon'a iletilmez.
+          </p>
+        </div>
+        <button type="button" class="odv-btn-ghost" (click)="cancel()">Vazgeç</button>
+      </div>
+
+      @if (paymentFrame(); as frame) {
+        <iframe
+          [src]="frame"
+          title="PayTR güvenli ödeme"
+          class="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white"
+          style="min-height: 640px"
+          allow="payment"
+        ></iframe>
+      } @else {
+        <form class="grid grid-cols-1 sm:grid-cols-2 gap-4" (ngSubmit)="pay()">
+          <div>
+            <label class="odv-label" for="b-name">Ad</label>
+            <input id="b-name" name="name" class="odv-input" [(ngModel)]="buyer.name" maxlength="100" autocomplete="given-name" required />
+          </div>
+          <div>
+            <label class="odv-label" for="b-surname">Soyad</label>
+            <input id="b-surname" name="surname" class="odv-input" [(ngModel)]="buyer.surname" maxlength="100" autocomplete="family-name" required />
+          </div>
+          <div>
+            <label class="odv-label" for="b-tc">T.C. Kimlik No</label>
+            <input id="b-tc" name="identityNumber" class="odv-input" [(ngModel)]="buyer.identityNumber" inputmode="numeric" maxlength="11" required />
+          </div>
+          <div>
+            <label class="odv-label" for="b-gsm">Cep Telefonu</label>
+            <input id="b-gsm" name="gsmNumber" class="odv-input" [(ngModel)]="buyer.gsmNumber" type="tel" autocomplete="tel" placeholder="05xx xxx xx xx" required />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="odv-label" for="b-email">E-posta</label>
+            <input id="b-email" name="email" class="odv-input" [(ngModel)]="buyer.email" type="email" autocomplete="email" required />
+          </div>
+          <div class="sm:col-span-2">
+            <label class="odv-label" for="b-address">Fatura Adresi</label>
+            <input id="b-address" name="address" class="odv-input" [(ngModel)]="buyer.address" maxlength="500" autocomplete="street-address" required />
+          </div>
+          <div>
+            <label class="odv-label" for="b-city">Şehir</label>
+            <input id="b-city" name="city" class="odv-input" [(ngModel)]="buyer.city" autocomplete="address-level1" required />
+          </div>
+          <div class="sm:col-span-2 flex flex-wrap items-center gap-3">
+            <button type="submit" class="odv-btn-primary" [disabled]="submitting()">
+              {{ submitting() ? 'Ödeme sayfası açılıyor...' : 'PayTR ile öde' }}
+            </button>
+            @if (checkoutError()) {
+              <span class="text-sm text-rose-600" role="alert">{{ checkoutError() }}</span>
+            }
+          </div>
+        </form>
+      }
+    </div>
+  }
+
+  <!-- Payment history -->
+  @if (history().length) {
+    <div class="odv-panel overflow-x-auto">
+      <h2 class="odv-section-title p-5 pb-0">Ödeme Geçmişi</h2>
+      <table class="odv-table mt-3">
+        <thead>
+          <tr class="odv-thead-row">
+            <th class="odv-th">Makbuz</th>
+            <th class="odv-th">Paket</th>
+            <th class="odv-th">Dönem</th>
+            <th class="odv-th text-right">Tutar</th>
+            <th class="odv-th">Tarih</th>
+          </tr>
+        </thead>
+        <tbody class="odv-tbody">
+          @for (p of history(); track p.id) {
+            <tr class="odv-tr">
+              <td class="odv-td font-mono text-xs">{{ p.receiptNo }}</td>
+              <td class="odv-td">{{ planLabels[p.planId] ?? p.planId }} · {{ p.billingCycle === 'yearly' ? 'Yıllık' : 'Aylık' }}</td>
+              <td class="odv-td">{{ p.periodStartsAt | date: 'dd.MM.y' }} – {{ p.periodEndsAt | date: 'dd.MM.y' }}</td>
+              <td class="odv-td text-right">{{ p.amountKurus / 100 | currency: 'TRY' : 'symbol-narrow' : '1.0-2' : 'tr' }}</td>
+              <td class="odv-td">{{ p.paidAt | date: 'dd.MM.y HH:mm' }}</td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
