@@ -9,7 +9,7 @@ import {
 } from '@angular/router';
 import { AuthService } from '../auth/auth.service';
 import { StaffRole } from '../models';
-import { authGuard, guestGuard } from './auth.guard';
+import { authGuard, guestGuard, landingGuard } from './auth.guard';
 import { roleGuard } from './role.guard';
 
 class FakeAuth {
@@ -64,6 +64,12 @@ describe('route guards', () => {
     auth.isAuthenticated.set(true);
     auth.tenantId.set('t1');
     expect(path(await run(guestGuard))).toBe('/panel');
+  });
+
+  it('landingGuard shows the product page to guests only', async () => {
+    expect(await run(landingGuard)).toBe(true);
+    auth.isAuthenticated.set(true);
+    expect(path(await run(landingGuard))).toBe('/panel');
   });
 
   it('roleGuard only lets listed roles through', () => {

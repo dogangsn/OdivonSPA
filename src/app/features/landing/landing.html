@@ -1,0 +1,232 @@
+<a class="skip" href="#icerik" (click)="goTo($event, 'icerik')">İçeriğe geç</a>
+
+<header class="top">
+  <div class="wrap bar">
+    <a class="brand" routerLink="/" aria-label="OdivonSPA ana sayfa">
+      <app-logo [size]="34" aria-hidden="true"></app-logo>
+      <span>OdivonSPA</span>
+    </a>
+
+    <nav id="site-menu" class="links" [class.open]="menuOpen()" aria-label="Sayfa bölümleri">
+      @for (section of sections; track section.id) {
+        <a [href]="'#' + section.id" (click)="goTo($event, section.id)">{{ section.label }}</a>
+      }
+      <a class="only-menu" routerLink="/auth/login">Giriş yap</a>
+    </nav>
+
+    <a class="login" routerLink="/auth/login">Giriş yap</a>
+    <a class="btn btn-small" routerLink="/auth/login" [queryParams]="{ tab: 'register' }">Ücretsiz dene</a>
+    <button
+      type="button"
+      class="menu-btn"
+      aria-controls="site-menu"
+      [attr.aria-expanded]="menuOpen()"
+      [attr.aria-label]="menuOpen() ? 'Menüyü kapat' : 'Menüyü aç'"
+      (click)="menuOpen.set(!menuOpen())"
+    >
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <path [attr.d]="menuOpen() ? 'M6 6l12 12M18 6 6 18' : 'M4 8h16M4 16h16'" />
+      </svg>
+    </button>
+  </div>
+</header>
+
+<main id="icerik" tabindex="-1">
+  <section class="hero">
+    <div class="photo" aria-hidden="true"></div>
+    <div class="wrap hero-grid">
+      <div class="hero-text">
+        <h1>Terapistler ve odalar aynı takvimde</h1>
+        <p>
+          Spa, masaj salonu ve hamamlar için yönetim programı. Randevuyu yazın; seans, paket hakkı, prim ve günlük kasa
+          aynı kayıttan ilerlesin.
+        </p>
+        <div class="actions">
+          <a class="btn" routerLink="/auth/login" [queryParams]="{ tab: 'register' }">Ücretsiz dene</a>
+          <a class="btn-line" href="#tek-islem" (click)="goTo($event, 'tek-islem')">Nasıl çalıştığını görün</a>
+        </div>
+      </div>
+
+      <figure class="board">
+        <div class="board-head">
+          <strong>Bugün</strong>
+          <div class="switch" role="group" aria-label="Takvim görünümü">
+            <button type="button" [attr.aria-pressed]="view() === 'staff'" (click)="view.set('staff')">Terapist</button>
+            <button type="button" [attr.aria-pressed]="view() === 'room'" (click)="view.set('room')">Oda</button>
+          </div>
+        </div>
+        <div class="cols" aria-hidden="true">
+          @for (column of columns(); track $index) {
+            <span>{{ column }}</span>
+          }
+        </div>
+        <div class="day">
+          <div class="hours" aria-hidden="true">
+            @for (hour of hours; track hour) {
+              <span>{{ hour }}</span>
+            }
+          </div>
+          <ul class="track">
+            @for (booking of bookings; track $index) {
+              <li
+                [style.top.%]="topOf(booking)"
+                [style.height.%]="heightOf(booking)"
+                [style.transform]="'translateX(' + columnOf(booking) * 100 + '%)'"
+              >
+                <div [class]="'slot ' + statusClass(booking)">
+                  <b>{{ booking.service }}</b>
+                  <span>{{ timeOf(booking) }}<i> {{ booking.customer }}</i></span>
+                  <span class="sr">{{ columns()[columnOf(booking)] }}, {{ booking.status }}</span>
+                </div>
+              </li>
+            }
+          </ul>
+        </div>
+        <figcaption>
+          <span class="key done">Tamamlandı</span>
+          <span class="key arrived">Geldi</span>
+          <span class="key confirmed">Onaylandı</span>
+          <span class="key waiting">Bekliyor</span>
+          <span class="note">Örnek gün</span>
+        </figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section class="ripple" id="tek-islem" tabindex="-1">
+    <div class="wrap">
+      <div class="intro">
+        <h2>Seansı bir kez tamamlayın, gerisi kendiliğinden işlensin</h2>
+        <p>Resepsiyon ödemeyi alıp seansı kapattığında stok, paket hakkı, prim ve kasa aynı anda güncellenir.</p>
+      </div>
+
+      <div class="ripple-grid">
+        <div class="receipt">
+          <div class="receipt-head">
+            <strong>Zeynep D.</strong>
+            <span>14:30, Oda 2, Ece</span>
+          </div>
+          <dl>
+            <div><dt>Aroma masajı, 60 dk</dt><dd>₺1.800</dd></div>
+            <div><dt>Argan yağı, 1 adet</dt><dd>₺450</dd></div>
+            <div class="sum"><dt>Toplam</dt><dd>₺2.250</dd></div>
+            <div><dt>Kredi kartı</dt><dd>₺2.000</dd></div>
+            <div><dt>Nakit</dt><dd>₺250</dd></div>
+          </dl>
+          <p class="closed">Seans tamamlandı</p>
+        </div>
+
+        <ul class="effects">
+          <li><b>Randevu</b><span>Durumu “Tamamlandı” olur</span><em>14:30</em></li>
+          <li><b>Stok</b><span>Argan yağı bir adet düşer</span><em>14 → 13</em></li>
+          <li><b>Prim</b><span>Ece için %10 hizmet primi yazılır</span><em>+₺180</em></li>
+          <li><b>Günlük kasa</b><span>Kart ve nakit ayrı işlenir</span><em>+₺2.250</em></li>
+          <li><b>Paket hakkı</b><span>Seans paketten kullanılırsa bir hak düşer</span><em>8 → 7</em></li>
+        </ul>
+      </div>
+      <p class="sample">Tutarlar ve isimler örnektir.</p>
+    </div>
+  </section>
+
+  <section class="features" id="ozellikler" tabindex="-1">
+    <div class="wrap feature-grid">
+      <div>
+        <h2>Ekibin her gün açtığı ekranlar</h2>
+        <dl class="list">
+          @for (item of everyone; track item.title) {
+            <div><dt>{{ item.title }}</dt><dd>{{ item.text }}</dd></div>
+          }
+        </dl>
+      </div>
+      <div class="admin">
+        <h2>Yalnızca yöneticinin gördükleri</h2>
+        <dl class="list">
+          @for (item of adminOnly; track item.title) {
+            <div><dt>{{ item.title }}</dt><dd>{{ item.text }}</dd></div>
+          }
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="pricing" id="paketler" tabindex="-1">
+    <div class="wrap">
+      <div class="pricing-head">
+        <h2>Paketler</h2>
+        @if (hasBothCycles()) {
+          <div class="switch" role="group" aria-label="Ödeme dönemi">
+            <button type="button" [attr.aria-pressed]="cycle() === 'monthly'" (click)="cycle.set('monthly')">Aylık</button>
+            <button type="button" [attr.aria-pressed]="cycle() === 'yearly'" (click)="cycle.set('yearly')">Yıllık</button>
+          </div>
+        }
+      </div>
+
+      <div class="plans" aria-live="polite">
+        @switch (plansState()) {
+          @case ('loading') {
+            <p class="plans-note">Fiyatlar yükleniyor…</p>
+          }
+          @case ('error') {
+            <p class="plans-note">
+              Fiyatlar şu anda gösterilemiyor. Hesabınızı açıp güncel fiyatları Abonelik ekranında görebilirsiniz.
+            </p>
+          }
+          @default {
+            @for (plan of visiblePlans(); track plan.id) {
+              <div class="plan">
+                <h3>{{ plan.name }}</h3>
+                <p class="price">
+                  {{ priceOf(plan) | currency: 'TRY' : 'symbol-narrow' : '1.0-2' : 'tr' }}
+                  <small>/ {{ cycle() === 'yearly' ? 'yıl' : 'ay' }}</small>
+                </p>
+                @if (cycle() === 'yearly' && savingOf(plan); as saving) {
+                  <p class="saving">Aylık ödemeye göre %{{ saving }} avantajlı</p>
+                }
+                <a class="btn-plan" routerLink="/auth/login" [queryParams]="{ tab: 'register' }">
+                  Ücretsiz dene<span class="sr">, {{ plan.name }}</span>
+                </a>
+              </div>
+            }
+          }
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="faq" id="sss" tabindex="-1">
+    <div class="wrap faq-grid">
+      <div>
+        <h2>Sık sorulan sorular</h2>
+        <p>Yanıtını bulamadığınız soruyu <a href="mailto:destek@odivon.com">destek&#64;odivon.com</a> adresine yazın.</p>
+      </div>
+      <div>
+        @for (item of questions; track item.q) {
+          <details>
+            <summary>{{ item.q }}</summary>
+            <p>{{ item.a }}</p>
+          </details>
+        }
+      </div>
+    </div>
+  </section>
+
+  <section class="closing">
+    <div class="photo" aria-hidden="true"></div>
+    <div class="wrap">
+      <h2>Yarının randevularını buraya yazın</h2>
+      <p>İşletmenizi açın, hizmetlerinizi, odalarınızı ve ekibinizi ekleyin.</p>
+      <a class="btn" routerLink="/auth/login" [queryParams]="{ tab: 'register' }">Ücretsiz dene</a>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <span>© {{ year }} OdivonSPA, bir Odivon ürünü</span>
+    <nav aria-label="Alt bağlantılar">
+      <a href="https://odivon.com">odivon.com</a>
+      <a href="mailto:destek@odivon.com">destek&#64;odivon.com</a>
+      <a routerLink="/auth/login">Giriş yap</a>
+    </nav>
+  </div>
+</footer>

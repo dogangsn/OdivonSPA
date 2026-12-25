@@ -1,9 +1,16 @@
 import { Routes } from '@angular/router';
-import { authGuard, guestGuard } from './core/guards/auth.guard';
+import { authGuard, guestGuard, landingGuard } from './core/guards/auth.guard';
 import { roleGuard } from './core/guards/role.guard';
 import { subscriptionGuard } from './core/guards/subscription.guard';
 
 export const routes: Routes = [
+  {
+    // Public product page; signed-in users go straight to the panel.
+    path: '',
+    pathMatch: 'full',
+    canActivate: [landingGuard],
+    loadComponent: () => import('./features/landing/landing').then((m) => m.Landing),
+  },
   {
     path: 'auth',
     canActivate: [guestGuard],
@@ -31,7 +38,6 @@ export const routes: Routes = [
     canActivateChild: [subscriptionGuard],
     loadComponent: () => import('./layout/shell/shell').then((m) => m.Shell),
     children: [
-      { path: '', redirectTo: 'panel', pathMatch: 'full' },
       {
         path: 'abonelik',
         loadComponent: () => import('./features/subscription/subscription').then((m) => m.SubscriptionPage),

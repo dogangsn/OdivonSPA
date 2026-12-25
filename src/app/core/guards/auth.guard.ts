@@ -41,3 +41,13 @@ export const guestGuard: CanActivateFn = async (_route, state) => {
   }
   return true;
 };
+
+/** `/` shows the product page to visitors; anyone signed in continues to the panel (or onboarding). */
+export const landingGuard: CanActivateFn = async () => {
+  const auth = inject(AuthService);
+  const router = inject(Router);
+
+  await waitUntilAuthReady(auth);
+
+  return auth.isAuthenticated() ? router.createUrlTree(['/panel']) : true;
+};
