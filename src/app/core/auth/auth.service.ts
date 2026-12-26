@@ -5,7 +5,6 @@ import {
   User,
   authState,
   createUserWithEmailAndPassword,
-  sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
@@ -13,6 +12,7 @@ import {
 import { StaffRole, SubscriptionState, TenantClaims } from '../models';
 import { ApiError } from '../http/api-error';
 import { ApiService } from '../http/api.service';
+import { PasswordLinks } from './password-links';
 
 /** `GET /spa/me` — the caller's tenant and spa role, resolved by Main API from its user profile. */
 interface SpaMe {
@@ -28,6 +28,7 @@ interface SpaMe {
 export class AuthService {
   private readonly auth = inject(Auth);
   private readonly api = inject(ApiService);
+  private readonly passwordLinks = inject(PasswordLinks);
 
   private readonly _user = signal<User | null | undefined>(undefined);
   private readonly _claims = signal<TenantClaims | null>(null);
@@ -206,7 +207,7 @@ export class AuthService {
   }
 
   async resetPassword(email: string): Promise<void> {
-    await sendPasswordResetEmail(this.auth, email);
+    await this.passwordLinks.request(email);
   }
 
   async logout(): Promise<void> {

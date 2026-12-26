@@ -1,6 +1,6 @@
 {
   "name": "odivon-spa",
-  "version": "1.0.9",
+  "version": "1.0.10",
   "scripts": {
     "ng": "ng",
     "prestart": "node scripts/write-version.mjs",

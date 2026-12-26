@@ -33,6 +33,11 @@ export const routes: Routes = [
     ],
   },
   {
+    // Target of the password e-mails; opens with or without a session.
+    path: 'sifre-belirle',
+    loadComponent: () => import('./features/auth/set-password/set-password').then((m) => m.SetPassword),
+  },
+  {
     path: '',
     canActivate: [authGuard],
     canActivateChild: [subscriptionGuard],

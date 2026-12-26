@@ -3,6 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { AuthService } from '../../../core/auth/auth.service';
+import { passwordErrorStatus } from '../../../core/auth/password-links';
 import { Logo } from '../../../core/ui/logo/logo';
 
 @Component({
@@ -26,15 +27,12 @@ export class ForgotPassword {
       await this.auth.resetPassword(this.email());
       this.sent.set(true);
     } catch (err) {
-      // Never reveal whether an account exists: an unknown address looks exactly like a sent e-mail.
-      const code = (err as { code?: string })?.code;
-      if (code === 'auth/invalid-email' || code === 'auth/missing-email') {
-        this.errorMessage.set('Geçerli bir e-posta adresi girin.');
-      } else if (code === 'auth/too-many-requests' || code === 'auth/network-request-failed') {
-        this.errorMessage.set('İstek şu anda gönderilemedi. Lütfen biraz sonra tekrar deneyin.');
-      } else {
-        this.sent.set(true);
-      }
+      // Main API answers the same for every address, so a failure never reveals an account.
+      this.errorMessage.set(
+        passwordErrorStatus(err) === 400
+          ? 'Geçerli bir e-posta adresi girin.'
+          : 'İstek şu anda gönderilemedi. Lütfen biraz sonra tekrar deneyin.',
+      );
     } finally {
       this.submitting.set(false);
     }

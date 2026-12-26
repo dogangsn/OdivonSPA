@@ -58,7 +58,9 @@ export class UsersRoles {
       this.closeInviteDrawer();
       await this.confirmService.success(
         'Kullanıcı Oluşturuldu',
-        `Şifre belirleme bağlantısını ${this.inviteForm.email} adresine iletin:\n${result.resetLink}`,
+        result.emailSent
+          ? `Şifre belirleme bağlantısını ${this.inviteForm.email} adresine gönderdik.`
+          : `Davet e-postası gönderilemedi. Şifre belirleme bağlantısını ${this.inviteForm.email} adresine iletin:\n${result.resetLink}`,
       );
     } catch (err) {
       await this.confirmService.error('Kullanıcı Oluşturulamadı', err instanceof Error ? err.message : undefined);
@@ -88,8 +90,12 @@ export class UsersRoles {
   async resetPassword(item: WithId<Staff>): Promise<void> {
     const confirmed = await this.confirmService.confirm({ title: 'Şifre Sıfırlama E-postası Gönder', text: `${item.email} adresine gönderilecek.` });
     if (!confirmed) return;
-    await this.auth.resetPassword(item.email);
-    await this.confirmService.success('Gönderildi');
+    try {
+      await this.auth.resetPassword(item.email);
+      await this.confirmService.success('Gönderildi');
+    } catch {
+      await this.confirmService.error('Gönderilemedi', 'Biraz sonra tekrar deneyin.');
+    }
   }
 
   async deactivate(item: WithId<Staff>): Promise<void> {
